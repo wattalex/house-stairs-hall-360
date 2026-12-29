@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161713">
+<meta property="og:title" content="Tur 360° | Scară și hol etaj">
+<meta property="og:description" content="Vizitați holul și casa scării în 360°, de la etaj până la parter.">
+<meta property="og:image" content="preview.jpg">
+<title>Tur 360° | Scară și hol etaj</title>
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="pannellum.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;background:#151815;color:#fff;overflow:hidden}
+#pano{position:absolute;inset:0}#fallback{position:absolute;inset:0;background:linear-gradient(90deg,#24272555,#1118),url('preview.jpg') center/cover no-repeat;z-index:0}
+#top{position:absolute;left:16px;right:16px;top:max(env(safe-area-inset-top),12px);display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:12px;z-index:11}
+#heading{background:#171917df;padding:12px 14px;border-radius:14px;backdrop-filter:blur(7px);max-width:70%;box-shadow:0 3px 18px #0004}
+#heading b{display:block;font-size:15px}#heading small{color:#dededc;font-size:12px}#info{font-size:11px;color:#ddd;background:#171917de;padding:8px 12px;border-radius:99px}
+#bottom{position:absolute;bottom:0;left:0;right:0;z-index:12;background:linear-gradient(transparent,#0d0e0df5 35%);padding:35px 12px max(env(safe-area-inset-bottom),16px)}
+#nav{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px}#nav button,.stop{border:1px solid #ffffff44;color:white;background:#2b2e2bd9;border-radius:12px;padding:10px 14px;min-height:42px;font-weight:600;font-size:13px;cursor:pointer}#nav button:disabled{opacity:.34}
+#nav #current{min-width:100px;text-align:center;font-size:12px;color:#eeeee8}
+#stops{display:flex;overflow-x:auto;gap:8px;padding:3px 2px 9px;scrollbar-width:thin;scrollbar-color:#777 transparent}
+.stop{white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0;font-weight:500}
+.stop.active{background:#7a6347;border-color:#d5b58a}.dot{border-radius:50%;width:23px;height:23px;background:#fff2;display:inline-grid;place-items:center;font-size:11px}
+#help{text-align:center;font-size:11px;color:#c7c9c4;margin-top:2px}
+#failure{position:absolute;inset:0;display:none;z-index:13;align-items:center;justify-content:center;text-align:center;padding:35px;background:#1a1c1aeb}
+#failure .msg{max-width:430px}#failure a{color:#e9c28c}
+@media(max-width:520px){#top{left:8px;right:8px}#heading{padding:9px 11px}#heading b{font-size:13px}#heading small{font-size:11px}#info{display:none}#bottom{padding-left:8px;padding-right:8px}#nav button,.stop{font-size:12px;padding:9px}}
+</style></head><body>
+<div id="fallback" aria-hidden="true"></div><div id="pano" role="region" aria-label="Panorama 360 de grade"></div>
+<header id="top"><div id="heading"><b id="title">Hol etaj</b><small id="desc">Tur interactiv 360°</small></div><span id="info">Tur virtual · 6 puncte</span></header>
+<div id="bottom"><div id="nav"><button id="prev" aria-label="Mergeți înapoi">← Înapoi</button><span id="current">1 / 6</span><button id="next" aria-label="Mergeți înainte">Înainte →</button></div>
+<div id="stops"><button class="stop" data-id="CAMERA_HOL_ETAJ"><span class="dot">1</span><span>Hol etaj</span></button><button class="stop" data-id="CAMERA_SCARA_SUS"><span class="dot">2</span><span>Intrare scară</span></button><button class="stop" data-id="CAMERA_SCARA_RAMPA_SUS"><span class="dot">3</span><span>Rampa superioară</span></button><button class="stop" data-id="CAMERA_SCARA_PODEST"><span class="dot">4</span><span>Podest L</span></button><button class="stop" data-id="CAMERA_SCARA_RAMPA_JOS"><span class="dot">5</span><span>Rampa inferioară</span></button><button class="stop" data-id="CAMERA_SCARA_JOS"><span class="dot">6</span><span>Sosire parter</span></button></div><div id="help">Glisați pentru a privi în jur · Atingeți un punct pentru a vă deplasa · Rotire 360°</div></div>
+<div id="failure"><div class="msg"><h2>Turul nu s-a putut încărca</h2><p>Deschideți pagina direct în Safari sau Chrome. Dacă sunteți în WhatsApp, alegeți „Deschide în browser”.</p><a href="./">Reîncercați</a></div></div>
+<script src="pannellum.js"></script>
+<script>
+'use strict';
+const positions=[{"id": "CAMERA_HOL_ETAJ", "label": "Hol etaj", "desc": "Intrările celor două camere și accesul spre scară"}, {"id": "CAMERA_SCARA_SUS", "label": "Intrare scară", "desc": "Privire către prima treaptă"}, {"id": "CAMERA_SCARA_RAMPA_SUS", "label": "Rampa superioară", "desc": "Coborâre către podest"}, {"id": "CAMERA_SCARA_PODEST", "label": "Podest L", "desc": "Întoarcere în L spre parter"}, {"id": "CAMERA_SCARA_RAMPA_JOS", "label": "Rampa inferioară", "desc": "Continuare spre parter"}, {"id": "CAMERA_SCARA_JOS", "label": "Sosire parter", "desc": "Intrare și întoarcere spre etaj"}];
+const config={"default": {"firstScene": "CAMERA_HOL_ETAJ", "sceneFadeDuration": 450, "autoLoad": true, "showControls": true, "compass": false, "hfov": 84, "minHfov": 36, "maxHfov": 112, "pitch": -4}, "scenes": {"CAMERA_HOL_ETAJ": {"title": "Hol etaj", "type": "equirectangular", "panorama": "panos/CAMERA_HOL_ETAJ.jpg", "hotSpots": [{"pitch": -20, "yaw": 22, "type": "scene", "text": "Mai departe: Intrare scară", "sceneId": "CAMERA_SCARA_SUS"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}, "CAMERA_SCARA_SUS": {"title": "Intrare scară", "type": "equirectangular", "panorama": "panos/CAMERA_SCARA_SUS.jpg", "hotSpots": [{"pitch": -25, "yaw": -155, "type": "scene", "text": "Înapoi: Hol etaj", "sceneId": "CAMERA_HOL_ETAJ"}, {"pitch": -20, "yaw": 22, "type": "scene", "text": "Mai departe: Rampa superioară", "sceneId": "CAMERA_SCARA_RAMPA_SUS"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}, "CAMERA_SCARA_RAMPA_SUS": {"title": "Rampa superioară", "type": "equirectangular", "panorama": "panos/CAMERA_SCARA_RAMPA_SUS.jpg", "hotSpots": [{"pitch": -25, "yaw": -155, "type": "scene", "text": "Înapoi: Intrare scară", "sceneId": "CAMERA_SCARA_SUS"}, {"pitch": -20, "yaw": 22, "type": "scene", "text": "Mai departe: Podest L", "sceneId": "CAMERA_SCARA_PODEST"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}, "CAMERA_SCARA_PODEST": {"title": "Podest L", "type": "equirectangular", "panorama": "panos/CAMERA_SCARA_PODEST.jpg", "hotSpots": [{"pitch": -25, "yaw": -155, "type": "scene", "text": "Înapoi: Rampa superioară", "sceneId": "CAMERA_SCARA_RAMPA_SUS"}, {"pitch": -20, "yaw": 22, "type": "scene", "text": "Mai departe: Rampa inferioară", "sceneId": "CAMERA_SCARA_RAMPA_JOS"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}, "CAMERA_SCARA_RAMPA_JOS": {"title": "Rampa inferioară", "type": "equirectangular", "panorama": "panos/CAMERA_SCARA_RAMPA_JOS.jpg", "hotSpots": [{"pitch": -25, "yaw": -155, "type": "scene", "text": "Înapoi: Podest L", "sceneId": "CAMERA_SCARA_PODEST"}, {"pitch": -20, "yaw": 22, "type": "scene", "text": "Mai departe: Sosire parter", "sceneId": "CAMERA_SCARA_JOS"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}, "CAMERA_SCARA_JOS": {"title": "Sosire parter", "type": "equirectangular", "panorama": "panos/CAMERA_SCARA_JOS.jpg", "hotSpots": [{"pitch": -25, "yaw": -155, "type": "scene", "text": "Înapoi: Rampa inferioară", "sceneId": "CAMERA_SCARA_RAMPA_JOS"}], "autoLoad": true, "yaw": 0, "pitch": -4, "hfov": 84}}};
+let viewer;let current=0;
+function update(idx){
+ current=idx;const p=positions[current];
+ document.querySelector('#title').textContent=p.label;
+ document.querySelector('#desc').textContent=p.desc;
+ document.querySelector('#current').textContent=(current+1)+' / '+positions.length;
+ document.querySelector('#prev').disabled=current===0;
+ document.querySelector('#next').disabled=current===positions.length-1;
+ document.querySelectorAll('.stop').forEach((b,i)=>{b.classList.toggle('active',i===current);b.setAttribute('aria-current',i===current?'true':'false')});
+}
+function go(index){
+ if(index<0||index>=positions.length)return;
+ try{viewer.loadScene(positions[index].id,0,-4,84);update(index)}
+ catch(e){console.error(e);document.querySelector('#failure').style.display='flex'}
+}
+document.querySelector('#prev').onclick=()=>go(current-1);
+document.querySelector('#next').onclick=()=>go(current+1);
+document.querySelectorAll('.stop').forEach((b,i)=>b.onclick=()=>go(i));
+try {
+ if(typeof pannellum==='undefined') throw new Error('Biblioteca 360 nu este disponibilă');
+ viewer=pannellum.viewer('pano',config);
+ viewer.on('scenechange',(id)=>{const idx=positions.findIndex(p=>p.id===id);if(idx>=0)update(idx)});
+ update(0);
+}catch(e){console.error(e);document.querySelector('#failure').style.display='flex'}
+</script></body></html>
